@@ -19,10 +19,13 @@ function upcoming(tasks, now, days) {
   return tasks.filter(t => !t.done && t.due >= day(1) && t.due <= day(days));
 }
 const dm = s => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
+// Dòng việc và tiêu đề dùng chung cho báo cáo chung và báo cáo riêng.
+const line = t => `- ${t.title} · ${t.owner ?? 'Chưa giao'} · ${dm(t.due)}`;
+const SOON_TITLE = 'Sắp đến hạn (thứ Bảy – thứ Hai):';
 function weeklyReport(tasks, now) {
   const done = tasks.filter(t => t.done).length;
   const byOwner = overdueByOwner(tasks, now).map(([name, n]) => `- ${name}: ${n}`);
-  const soon = upcoming(tasks, now, 3).map(t => `- ${t.title} · ${t.owner ?? 'Chưa giao'} · ${dm(t.due)}`);
+  const soon = upcoming(tasks, now, 3).map(line);
   return [
     `Báo cáo tuần đến ${now.toLocaleDateString('vi-VN')}`,
     `Tổng số việc: ${tasks.length}`,
@@ -30,11 +33,10 @@ function weeklyReport(tasks, now) {
     `Quá hạn: ${overdue(tasks, now).length}`,
     'Việc trễ theo người:',
     ...byOwner,
-    'Sắp đến hạn (thứ Bảy – thứ Hai):',
+    SOON_TITLE,
     ...soon,
   ].join('\n');
 }
-const line = t => `- ${t.title} · ${t.owner ?? 'Chưa giao'} · ${dm(t.due)}`;
 // Báo cáo riêng của một người: việc quá hạn và việc sắp đến hạn của người đó.
 function personalReport(tasks, now, name) {
   const g = groupByOwner(tasks, now)[name];
@@ -43,7 +45,7 @@ function personalReport(tasks, now, name) {
     `Báo cáo tuần của ${name} đến ${now.toLocaleDateString('vi-VN')}`,
     `Quá hạn: ${g.late.length}`,
     ...g.late.map(line),
-    'Sắp đến hạn (thứ Bảy – thứ Hai):',
+    SOON_TITLE,
     ...upcoming(tasks, now, 3).filter(t => t.owner === name).map(line),
   ].join('\n');
 }
